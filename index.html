@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AnalizadorCV - Optimiza tu currículum</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+  <nav>
+    <div class="container nav-inner">
+      <span class="logo">Analizador<span class="logo-accent">CV</span></span>
+      <div class="nav-links">
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="https://github.com/JaviGT97" target="_blank">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <section id="hero">
+    <div class="container hero-content">
+      <div class="hero-badge">Gratuito · Sin registro</div>
+      <h1>
+        <span class="hero-title">Analiza y optimiza</span>
+        <span class="hero-title accent">tu currículum vitae</span>
+      </h1>
+      <p class="hero-desc">Descubre cómo te ven los sistemas ATS, compara tu CV con ofertas reales y recibe recomendaciones personalizadas para destacar.</p>
+    </div>
+  </section>
+
+  <section id="analisis">
+    <div class="container">
+      <div class="form-grid">
+        <div class="form-card">
+          <h2>Pega tu CV</h2>
+          <p class="form-hint">Pega el texto o sube tu CV en PDF</p>
+          <div class="upload-zone" id="upload-zone">
+            <input type="file" id="pdf-input" accept=".pdf" hidden />
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <p class="upload-text">Sube tu CV en PDF</p>
+            <p class="upload-hint">o arrastra y suelta aquí</p>
+            <span class="upload-filename" id="upload-filename" hidden></span>
+            <div class="upload-loader" id="upload-loader" hidden>
+              <div class="spinner"></div>
+              <span>Extrayendo texto...</span>
+            </div>
+          </div>
+          <textarea id="cv-input" placeholder="Pega aquí el texto de tu CV (experiencia, educación, habilidades...)"></textarea>
+          <div class="form-actions">
+            <button id="btn-limpiar" class="btn btn-outline">Limpiar</button>
+            <span id="cv-count" class="char-count">0 caracteres</span>
+          </div>
+        </div>
+        <div class="form-card">
+          <h2>Describe el puesto</h2>
+          <p class="form-hint">Pega la descripción de la oferta de empleo (opcional pero recomendado)</p>
+          <textarea id="job-input" placeholder="Pega aquí la descripción de la oferta..."></textarea>
+          <div class="form-actions">
+            <div class="dropdown" id="dropdown">
+              <button id="btn-ejemplo" class="btn btn-outline">Cargar ejemplo <span class="dropdown-arrow">▾</span></button>
+              <div class="dropdown-menu" id="dropdown-menu" hidden>
+                <button class="dropdown-opt" data-sector="desarrollo">Desarrollo Web</button>
+                <button class="dropdown-opt" data-sector="sanidad">Sanidad / Enfermería</button>
+                <button class="dropdown-opt" data-sector="telecomunicaciones">Telecomunicaciones</button>
+                <button class="dropdown-opt" data-sector="hosteleria">Hostelería</button>
+                <button class="dropdown-opt" data-sector="marketing">Marketing Digital</button>
+                <button class="dropdown-opt" data-sector="administracion">Administración</button>
+                <button class="dropdown-opt" data-sector="educacion">Educación</button>
+                <button class="dropdown-opt" data-sector="logistica">Logística / Transporte</button>
+                <button class="dropdown-opt" data-sector="finanzas">Finanzas / Contabilidad</button>
+                <button class="dropdown-opt" data-sector="diseno">Diseño UX/UI</button>
+                <button class="dropdown-opt" data-sector="comercial">Comercial / Ventas</button>
+                <button class="dropdown-opt" data-sector="rrhh">Recursos Humanos</button>
+              </div>
+            </div>
+            <span id="job-count" class="char-count">0 caracteres</span>
+          </div>
+        </div>
+      </div>
+      <div class="analyze-wrap">
+        <button id="btn-analizar" class="btn btn-primary btn-large">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>
+          Analizar CV
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section id="resultados" style="display:none;">
+    <div class="container">
+      <div class="resultados-header">
+        <h2 class="section-title">Resultados del análisis</h2>
+        <button id="btn-nuevo" class="btn btn-outline">Nuevo análisis</button>
+      </div>
+
+      <div class="score-section">
+        <div class="score-ring">
+          <svg width="180" height="180" viewBox="0 0 180 180">
+            <circle cx="90" cy="90" r="75" class="score-bg" />
+            <circle cx="90" cy="90" r="75" class="score-progress" id="score-circle" />
+          </svg>
+          <div class="score-text">
+            <span id="score-value">0</span>
+            <span id="score-label">/ 100</span>
+          </div>
+        </div>
+        <div class="score-breakdown">
+          <div class="breakdown-item">
+            <span class="breakdown-label">ATS</span>
+            <div class="breakdown-bar"><div class="breakdown-fill" id="bar-ats"></div></div>
+            <span class="breakdown-val" id="val-ats">0%</span>
+          </div>
+          <div class="breakdown-item">
+            <span class="breakdown-label">Habilidades</span>
+            <div class="breakdown-bar"><div class="breakdown-fill" id="bar-skills"></div></div>
+            <span class="breakdown-val" id="val-skills">0%</span>
+          </div>
+          <div class="breakdown-item">
+            <span class="breakdown-label">Ajuste al puesto</span>
+            <div class="breakdown-bar"><div class="breakdown-fill" id="bar-matching"></div></div>
+            <span class="breakdown-val" id="val-matching">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="results-grid">
+        <div class="result-card" id="card-ats">
+          <div class="result-icon warning">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <h3>Análisis ATS</h3>
+          <div id="ats-list"></div>
+        </div>
+        <div class="result-card" id="card-skills">
+          <div class="result-icon accent">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          </div>
+          <h3>Habilidades detectadas</h3>
+          <div id="skills-result"></div>
+        </div>
+        <div class="result-card" id="card-matching" style="display:none;">
+          <div class="result-icon info">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <h3>Matching con la oferta</h3>
+          <div id="matching-result"></div>
+        </div>
+        <div class="result-card" id="card-recomendaciones">
+          <div class="result-icon success">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <h3>Recomendaciones</h3>
+          <ul id="recomendaciones-list"></ul>
+        </div>
+        <div class="result-card" id="card-estadisticas">
+          <div class="result-icon info">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+          </div>
+          <h3>Estadísticas</h3>
+          <div id="estadisticas-result"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="como-funciona">
+    <div class="container">
+      <h2 class="section-title">Cómo funciona</h2>
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-num">1</span>
+          <h3>Sube tu CV</h3>
+          <p>Pega el texto o sube tu currículum en PDF para analizarlo.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">2</span>
+          <h3>Añade la oferta</h3>
+          <p>Pega la descripción del puesto al que quieres optar.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">3</span>
+          <h3>Obtén resultados</h3>
+          <p>Recibe tu puntuación, análisis ATS y recomendaciones personalizadas.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container footer-inner">
+      <p>AnalizadorCV · Javier Garrido Terrón</p>
+      <a href="https://github.com/JaviGT97" target="_blank">GitHub</a>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
